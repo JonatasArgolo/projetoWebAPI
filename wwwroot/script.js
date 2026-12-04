@@ -12,7 +12,7 @@ const API_URL = '/api';
         const token = localStorage.getItem('token');
         return {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`
+            'Authorization': token ? `Bearer ${token}` : ''
         };
     }
 

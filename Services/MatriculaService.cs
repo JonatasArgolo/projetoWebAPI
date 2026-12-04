@@ -4,16 +4,21 @@ using projetoWebAPI.Data;
 using projetoWebAPI.DTOs;
 using projetoWebAPI.Models;
 using projetoWebAPI.Repositories;
+using Microsoft.AspNetCore.Identity;
 
 namespace projetoWebAPI.Services;
 
 public class MatriculaService : IMatriculaService
 {
     private readonly IMatriculaRepository _repository;
+    private readonly IPasswordHasher<UsuarioAcademico> _passwordHasher;
 
-    public MatriculaService(IMatriculaRepository repository)
+    public MatriculaService(
+        IMatriculaRepository repository,
+        IPasswordHasher<UsuarioAcademico> passwordHasher)
     {
         _repository = repository;
+        _passwordHasher = passwordHasher;
     }
     
 
@@ -33,18 +38,18 @@ public class MatriculaService : IMatriculaService
     public async Task<UsuarioResponseDTO?> CadastrarAsync(CriarUsuarioDTO dto)
     {
         var existente = await _repository.BuscarPorMatriculaAsync(dto.NumeroMatricula);
-        if(existente is null) 
-            throw new InvalidOperationException($"A matrícula '${dto.NumeroMatricula}' já está cadastrada");
+        if(existente is not null)
+            throw new InvalidOperationException($"A matrícula '{dto.NumeroMatricula}' já está cadastrada");
 
         var novoUsuario = new UsuarioAcademico
         {
             NumeroMatricula = dto.NumeroMatricula,
             Nome = dto.Nome,
-            Senha = dto.Senha,
             Vinculo = dto.Vinculo,
             Departamento = dto.Departamento,
             Disciplinas = dto.Disciplinas
         };
+        novoUsuario.Senha = _passwordHasher.HashPassword(novoUsuario, dto.Senha);
 
         await _repository.AdicionarAsync(novoUsuario);
         return ConverterParaDTO(novoUsuario);

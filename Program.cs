@@ -7,6 +7,8 @@ using projetoWebAPI.Data;
 using projetoWebAPI.Middlewares;
 using projetoWebAPI.Repositories;
 using projetoWebAPI.Services;
+using Microsoft.AspNetCore.Identity;
+using projetoWebAPI.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -57,6 +59,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<IMatriculaRepository, MatriculaRepository>();
 builder.Services.AddScoped<IMatriculaService, MatriculaService>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddSingleton<IPasswordHasher<UsuarioAcademico>, PasswordHasher<UsuarioAcademico>>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(Options =>
